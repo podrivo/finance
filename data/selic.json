@@ -1,6 +1,6 @@
 {
   "source": "BCB SGS",
-  "fetchedAt": "2026-11-01T18:22:32.223Z",
+  "fetchedAt": "2026-12-01T03:44:27.303Z",
   "series": [
     {
       "date": "1986-08",
@@ -3381,6 +3381,13 @@
       "monthly": 1.07,
       "ytd": 11.68,
       "twelveMonths": 14.23,
+      "annualized": 13.65
+    },
+    {
+      "date": "2026-11",
+      "monthly": 0.97,
+      "ytd": 12.77,
+      "twelveMonths": 14.14,
       "annualized": 13.65
     }
   ]
