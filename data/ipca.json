@@ -1,6 +1,6 @@
 {
   "source": "IBGE SIDRA",
-  "fetchedAt": "2026-11-12T20:44:21.755Z",
+  "fetchedAt": "2026-12-12T06:28:07.648Z",
   "series": [
     {
       "date": "1979-12",
@@ -3942,6 +3942,13 @@
       "ytd": 4.1,
       "twelveMonths": 4.63,
       "index": 7706.59
+    },
+    {
+      "date": "2026-11",
+      "monthly": 0.36,
+      "ytd": 4.47,
+      "twelveMonths": 4.82,
+      "index": 7734.33
     }
   ]
 }
