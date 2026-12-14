@@ -25,6 +25,21 @@ function brief(err) {
     .replace(/Unexpected token .*?is not valid JSON/g, 'response was not JSON');
 }
 
+// Last month these series are allowed to include. The fetchers drop the month still in progress.
+function lastClosedMonth() {
+  const [year, month] = new Date().toLocaleDateString('sv', { timeZone: 'America/Sao_Paulo' }).split('-').map(Number);
+  const closed = new Date(Date.UTC(year, month - 2, 1));
+  return closed.toISOString().slice(0, 7);
+}
+
+// 502/503 and an XML error page mean SGS is down, not that our request changed.
+function upstreamDown(err) {
+  if (typeof err?.status === 'number') return err.status === 429 || err.status >= 500;
+  if (err?.name === 'TimeoutError' || err?.name === 'TypeError' || err?.name === 'SyntaxError') return true;
+  const msg = String(err?.message ?? '');
+  return /HTTP (429|5\d\d)/.test(msg) || /not valid JSON|Unexpected token/.test(msg);
+}
+
 const INDEXES = [
   ['IPCA', ipca.CACHE_FILE, ipca.fetchIPCA],
   ['Selic', selic.CACHE_FILE, selic.fetchSelic],
@@ -45,6 +60,14 @@ for (const [name, file, fetchIndex] of INDEXES) {
       console.log(`${name}: updated from ${data.source} (latest: ${data.series.at(-1).date})`);
     }
   } catch (err) {
+    const cachedThrough = previous?.series?.at(-1)?.date;
+    // Nothing newer can be stored until the month closes, so a dead SGS changes no file.
+    if (cachedThrough >= lastClosedMonth() && upstreamDown(err)) {
+      const line = `${name}: upstream unavailable (${brief(err)}); cache already has ${cachedThrough}`;
+      console.warn(line);
+      if (process.env.GITHUB_ACTIONS) console.log(`::warning::${line.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`);
+      continue;
+    }
     console.error(`${name}: ${err.message}`);
     failures.push(`${name}: ${brief(err)}`);
     process.exitCode = 1;
