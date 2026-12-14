@@ -96,6 +96,10 @@ The source is **Banco Central do Brasil SGS**, series 4390 (`monthly`) and 4189 
 
 The source is **Banco Central do Brasil SGS**, series 432. It's a daily series, which SGS limits to 10 years per request; it's fetched in 5-year chunks. The chart draws it as dashed steps, since it only changes at Copom meetings.
 
+### SGS OData (revisit)
+
+Comunicado BCB nº 46.468 (9 Dec 2026) opens an OData API for the same SGS catalog on 15 Dec 2026: `https://www3.bcb.gov.br/sgspub/rest/odata`, with Swagger at `https://www3.bcb.gov.br/sgspub/rest/odata-docs`. It replaces the SOAP service, which stays up until 15 Jan 2027. This project uses the JSON API at `api.bcb.gov.br`, which that notice leaves in place. That host was returning HTTP 502/503 in the days before the launch. Once OData is up, check whether series 433, 13522, 4390, 4189, and 432 match what we store, and whether that host is steadier.
+
 ## Notes
 
 The 1980–1994 hyperinflation (up to about 82% in a single month in 1990) dominates the vertical scale on the full history and flattens the post-Plano Real years, so the chart rescales vertically when zooming. A logarithmic scale was tried and dropped.
