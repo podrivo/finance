@@ -57,6 +57,7 @@ function merge(oldSeries, newSeries) {
 }
 
 export async function fetchIPCA({ previous, retries = 0 } = {}) {
+  const reasons = [];
   for (const [source, fetchSeries] of SOURCES) {
     try {
       const series = await fetchSeries(retries);
@@ -64,7 +65,8 @@ export async function fetchIPCA({ previous, retries = 0 } = {}) {
       return { source, fetchedAt: new Date().toISOString(), series: merge(previous?.series ?? [], series) };
     } catch (err) {
       console.error(`${source} failed:`, err.message);
+      reasons.push(`${source}: ${err.message}`);
     }
   }
-  throw new Error('All sources failed');
+  throw new Error(reasons.join('; ') || 'All sources failed');
 }

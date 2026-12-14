@@ -35,5 +35,13 @@ jobs:
           git commit -m "Update $summary"
           git pull --rebase origin HEAD
           git push
-      - if: steps.update.outcome == 'failure'
-        run: exit 1
+      - name: Fail if an index did not update
+        if: steps.update.outcome == 'failure'
+        env:
+          SUMMARY: ${{ steps.update.outputs.summary }}
+        run: |
+          msg="${SUMMARY:-An index update failed. See the update step log.}"
+          printf '%s\n' "$msg"
+          escaped=$(printf '%s' "$msg" | sed 's/%/%25/g; s/\r/%0D/g')
+          echo "::error::$escaped"
+          exit 1
