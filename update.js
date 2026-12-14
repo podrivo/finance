@@ -49,8 +49,9 @@ const INDEXES = [
 const failures = [];
 
 for (const [name, file, fetchIndex] of INDEXES) {
+  let previous;
   try {
-    const previous = await readCache(file);
+    previous = await readCache(file);
     const data = await fetchIndex({ previous, retries: 3 });
 
     if (JSON.stringify(data.series) === JSON.stringify(previous?.series)) {
